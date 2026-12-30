@@ -1,162 +1,197 @@
-// function batting()
-// {
-//     var a=document.getElementById("bat").innerHTML;
-//     document.getElementById("select").innerHTML=a;
-// }
-// function bowling()
-// {    
-// }
-
-var x=document.getElementById("player");
-var v;
-var i;
-var runp=0;
-var runc=0;
-var target=0;
-var key;
-
-function bowling()
-{
-    key=1;
-    window.location.href="front.html";
-
-}
-function batting()
-{
-    key=0;
-    window.location.href="front.html";
+function startGame(inningsChoice) {
+    window.location.href = `front.html?mode=${inningsChoice}`;
 }
 
+const choicePanel = document.getElementById("runChoices");
 
+if (choicePanel) {
+    const images = {
+        1: "one.png",
+        2: "two.png",
+        3: "three.png",
+        4: "four.png",
+        5: "five.png",
+        6: "six.png"
+    };
+    const params = new URLSearchParams(window.location.search);
+    const firstBatsmanIsPlayer = params.get("mode") !== "bowling";
+    let playerBatting = firstBatsmanIsPlayer;
+    let playerScore = 0;
+    let computerScore = 0;
+    let target = null;
+    let innings = 1;
+    let gameFinished = false;
+    let playerIsOut = false;
+    let computerIsOut = false;
 
-function play()
-{
-    var t=document.getElementById("tscore");
+    const playerScoreOutput = document.getElementById("pscore");
+    const computerScoreOutput = document.getElementById("cscore");
+    const targetOutput = document.getElementById("tscore");
+    const playerHand = document.getElementById("playerHand");
+    const computerHand = document.getElementById("computerHand");
+    const playerMove = document.getElementById("playerMove");
+    const computerMove = document.getElementById("computerMove");
+    const playerCard = document.getElementById("playerCard");
+    const computerCard = document.getElementById("computerCard");
+    const message = document.getElementById("gameMessage");
+    const messageText = document.getElementById("messageText");
+    const resultDialog = document.getElementById("matchResult");
+    const resultKicker = document.getElementById("resultKicker");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultCopy = document.getElementById("resultCopy");
+    const resultScore = document.getElementById("resultScore");
+    const replayLink = document.getElementById("replayLink");
+    const choices = [...choicePanel.querySelectorAll("button[data-number]")];
 
-    var pic=document.getElementById("computer"); 
-    var no=Math.floor((Math.random() * 6) + 1);
-
-    var op=document.getElementById("sel").value;
-    if(op=="1")
-    {
-        document.getElementById("player").src="one.png";
-        runp= runp+1;
-    }
-    if(op=="2")
-    {
-        document.getElementById("player").src="two.png";
-        runp= runp+2;
-    }
-    if(op=="3")
-    {
-        document.getElementById("player").src="three.png";
-        runp= runp+3;
-    }
-    if(op=="4")
-    {
-        document.getElementById("player").src="four.png";
-        runp= runp+4;
-    }
-    if(op=="5")
-    {
-        document.getElementById("player").src="five.png";
-        runp= runp+5;
-    }
-    if(op=="6")
-    {
-        document.getElementById("player").src="six.png";
-        runp= runp+6;
-    }
-    
-
-    if(no==6)
-    {
-        pic.src="six.png";
-        runc=runc+6;
-    }
-    else if(no==5)
-    {
-    pic.src="five.png";
-    runc=runc+5;
-    }
-    else if(no==4)
-    {
-    pic.src="four.png";
-    runc=runc+4;
-    }
-    else if(no==3)
-    {
-    pic.src="three.png";
-    runc=runc+3;
-    }
-    else if(no==2)
-    {
-    pic.src="two.png";
-    runc=runc+2;
-    }
-    else if(no==1)
-    {
-    pic.src="one.png";
-    runc=runc+1;
+    function updateInnings() {
+        document.getElementById("inningsNumber").textContent = String(innings).padStart(2, "0");
+        document.getElementById("playerRole").textContent = playerBatting ? "BATTING" : "BOWLING";
+        document.getElementById("computerRole").textContent = playerBatting ? "BOWLING" : "BATTING";
+        document.getElementById("matchTitle").textContent = innings === 1
+            ? (playerBatting ? "Your turn to bat" : "Bowl to stop the computer")
+            : (playerBatting ? "Your chase starts now" : "Computer is chasing");
+        playerCard.dataset.state = playerIsOut ? "out" : (playerBatting ? "batting" : "bowling");
+        computerCard.dataset.state = computerIsOut ? "out" : (playerBatting ? "bowling" : "batting");
+        playerCard.querySelector(".card-state").textContent = playerIsOut ? "OUT" : "";
+        computerCard.querySelector(".card-state").textContent = computerIsOut ? "OUT" : "";
     }
 
-
-    if(no==op)
-    {   
-        
-        alert("YOU ARE OUT ...!!!!!!");
-            if(key==0)
-            {
-                if(runp<t.innerHTML)
-                {
-                    alert("computer won");
-                }
-                else{
-                t.innerHTML=(runp-op)+1;
-                runc=0;
-                key=1;
-                alert("now computer us batting");
-                }
-            }
-            else
-            {
-                if(runc<t.innerHTML)
-                {
-                    alert("player won");
-                }
-                else{
-                key=0;
-                alert("now player us batting");
-                t.innerHTML=(runc-no)+1;
-                runp=0;
-                }
-            }           
-        
-    }
-      else if(key==0)
-        {
-            document.getElementById("pscore").innerHTML=runp;
-            if(t.innerHTML!=0)
-                {
-                    if(runp>=t.innerHTML)
-                    {
-                        alert("player won");
-                    }
-                }
+    function setMessage(text, kind) {
+        messageText.textContent = text;
+        message.classList.remove("is-boundary", "is-out", "is-finished");
+        if (kind) {
+            message.classList.add(`is-${kind}`);
         }
-        else
-        {
-            document.getElementById("cscore").innerHTML=runc;
-            if(t.innerHTML!=0)
-            {
-                if(runc>=t.innerHTML)
-                {
-                    alert("computer won");
-                   
-                }
-            }
+    }
+
+    function highlightScore(output) {
+        output.classList.remove("is-highlighted");
+        requestAnimationFrame(() => output.classList.add("is-highlighted"));
+    }
+
+    function showMove(image, moveOutput, number, owner) {
+        image.src = images[number];
+        image.alt = `${owner} number: ${number}`;
+        moveOutput.textContent = String(number).padStart(2, "0");
+        image.classList.remove("is-shaking");
+        requestAnimationFrame(() => image.classList.add("is-shaking"));
+    }
+
+    function finishGame(winner) {
+        gameFinished = true;
+        choices.forEach((choice) => {
+            choice.disabled = true;
+        });
+        const result = winner === "tie" ? "Match tied!" : `${winner} ${winner === "You" ? "win" : "wins"}!`;
+        setMessage(`${result} Final score — You ${playerScore}, Computer ${computerScore}.`, "finished");
+        document.getElementById("matchTitle").textContent = winner === "tie"
+            ? "Match tied!"
+            : `${winner} ${winner === "You" ? "win" : "wins"} the match!`;
+
+        const resultType = winner === "You" ? "win" : (winner === "Computer" ? "loss" : "tie");
+        resultDialog.dataset.result = resultType;
+        resultKicker.textContent = resultType === "win" ? "MATCH WON" : (resultType === "loss" ? "NEXT MATCH" : "MATCH TIED");
+        resultTitle.textContent = resultType === "win"
+            ? "You beat the computer!"
+            : (resultType === "loss" ? "The computer got this one." : "An even match!");
+        resultCopy.textContent = resultType === "win"
+            ? "What a performance! Your timing paid off. Ready to make it two in a row?"
+            : (resultType === "loss"
+                ? "Every great player has a comeback. Take what you learned and give the computer another go!"
+                : "So evenly matched! The next one is yours to win—play another round?");
+        resultScore.textContent = `Final score · You ${playerScore} — Computer ${computerScore}`;
+        replayLink.textContent = resultType === "loss" ? "Try again" : (resultType === "win" ? "Play again" : "Run it back");
+        const replayArrow = document.createElement("span");
+        replayArrow.setAttribute("aria-hidden", "true");
+        replayArrow.textContent = " ↗";
+        replayLink.append(replayArrow);
+        resultDialog.showModal();
+    }
+
+    function endInnings(outPlayer) {
+        if (outPlayer) {
+            playerIsOut = true;
+        } else {
+            computerIsOut = true;
         }
 
+        if (innings === 1) {
+            target = (playerBatting ? playerScore : computerScore) + 1;
+            targetOutput.textContent = target;
+            innings = 2;
+            playerBatting = !playerBatting;
+            updateInnings();
+            const firstInningsScore = playerBatting ? computerScore : playerScore;
+            const nextBatter = playerBatting ? "Your" : "Computer's";
+            setMessage(`OUT! First innings ends at ${firstInningsScore}. ${nextBatter} chase: ${target}.`, "out");
+            return;
+        }
 
+        if (playerScore === computerScore) {
+            finishGame("tie");
+        } else {
+            finishGame(playerScore > computerScore ? "You" : "Computer");
+        }
+    }
 
+    function play(userNumber) {
+        if (gameFinished) {
+            return;
+        }
+
+        const computerNumber = Math.floor(Math.random() * 6) + 1;
+        showMove(playerHand, playerMove, userNumber, "Your");
+        showMove(computerHand, computerMove, computerNumber, "Computer");
+
+        if (userNumber === computerNumber) {
+            const outPlayer = playerBatting;
+            const batterScore = outPlayer ? playerScore : computerScore;
+            endInnings(outPlayer);
+            if (!gameFinished) {
+                const outName = outPlayer ? "You are" : "The computer is";
+                const firstInningsEnded = innings === 2 && target !== null;
+                if (firstInningsEnded) {
+                    setMessage(`OUT! ${outName} out on ${batterScore}. ${playerBatting ? "Your" : "Computer's"} chase is on — target ${target}.`, "out");
+                }
+            }
+            return;
+        }
+
+        const batterNumber = playerBatting ? userNumber : computerNumber;
+        const boundaryName = batterNumber === 6 ? "SIX!" : "FOUR!";
+        const batterLabel = playerBatting ? "You" : "Computer";
+
+        if (playerBatting) {
+            playerScore += batterNumber;
+            playerScoreOutput.textContent = playerScore;
+            if (batterNumber === 4 || batterNumber === 6) {
+                highlightScore(playerScoreOutput);
+                setMessage(`${boundaryName} ${batterLabel} score ${batterNumber} runs!`, "boundary");
+            } else {
+                setMessage(`${batterLabel} score ${batterNumber} ${batterNumber === 1 ? "run" : "runs"}.`);
+            }
+        } else {
+            computerScore += batterNumber;
+            computerScoreOutput.textContent = computerScore;
+            if (batterNumber === 4 || batterNumber === 6) {
+                highlightScore(computerScoreOutput);
+                setMessage(`${boundaryName} ${batterLabel} scores ${batterNumber} runs!`, "boundary");
+            } else {
+                setMessage(`${batterLabel} scores ${batterNumber} ${batterNumber === 1 ? "run" : "runs"}.`);
+            }
+        }
+
+        if (innings === 2 && ((playerBatting && playerScore >= target) || (!playerBatting && computerScore >= target))) {
+            finishGame(playerBatting ? "You" : "Computer");
+        }
+    }
+
+    choices.forEach((choice) => {
+        choice.addEventListener("click", () => play(Number(choice.dataset.number)));
+    });
+    document.getElementById("closeResult").addEventListener("click", () => resultDialog.close());
+
+    updateInnings();
+    targetOutput.textContent = "—";
+    setMessage("Choose your number to play the first ball.");
 }

@@ -1,41 +1,114 @@
-<html>
+<!doctype html>
+<html lang="en">
 <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101510">
+    <title>Hand Cricket — Match</title>
     <link rel="stylesheet" href="stylend.css">
 </head>
+<body class="game-page">
+    <main class="game-shell">
+        <header class="topbar game-topbar">
+            <a class="brand" href="index.html" aria-label="Start a new game">
+                <span class="brand-mark">HC</span>
+                <span>HAND<span class="brand-accent">CRICKET</span></span>
+            </a>
+            <div class="game-meta">
+                <span class="match-status"><span class="live-dot"></span> LIVE MATCH</span>
+                <a class="new-game-link" href="index.html">NEW GAME <span aria-hidden="true">↗</span></a>
+            </div>
+        </header>
 
-<body>
-    <div id="p1">
-        <img id="player" src="five.png" height="230">
-    </div>
+        <section class="scoreboard" aria-label="Match score">
+            <article class="score-card" id="playerCard" data-state="batting">
+                <div class="score-card-label">
+                    <span class="score-avatar">YOU</span>
+                    <span class="role-label" id="playerRole">BATTING</span>
+                </div>
+                <div class="score-line">
+                    <h1 class="team-name">You</h1>
+                    <output class="score-value" id="pscore" aria-live="polite">0</output>
+                </div>
+                <span class="card-state" aria-live="polite"></span>
+            </article>
+            <div class="versus-column">
+                <span class="versus">VS</span>
+                <div class="target-card">
+                    <span>TARGET</span>
+                    <output id="tscore" aria-live="polite">—</output>
+                </div>
+            </div>
+            <article class="score-card computer-card" id="computerCard" data-state="bowling">
+                <div class="score-card-label">
+                    <span class="score-avatar computer-avatar">CPU</span>
+                    <span class="role-label" id="computerRole">BOWLING</span>
+                </div>
+                <div class="score-line">
+                    <h2 class="team-name">Computer</h2>
+                    <output class="score-value" id="cscore" aria-live="polite">0</output>
+                </div>
+                <span class="card-state" aria-live="polite"></span>
+            </article>
+        </section>
 
-    <div id="p2">
-        <img id="computer" src="five.png" height="230">
-    </div>
-    <select id="sel">
-        <option>1</option>
-        <option>2</option>
-        <option>3</option>
-        <option>4</option>
-        <option>5</option>
-        <option>6</option>
-    </select>
-    <button class="play" onclick="play()"><span>PLAY</span></button>
+        <section class="match-area">
+            <div class="match-heading">
+                <div>
+                    <p class="eyebrow">INNINGS <span id="inningsNumber">01</span></p>
+                    <h2 id="matchTitle">Your turn to bat</h2>
+                </div>
+                <p class="match-instruction">Pick a number.<br>Beat the computer's move.</p>
+            </div>
 
-  
-        <div id="player"><h1>PLAYER SCORE </h1></div>
-            <div id="pscore">0
+            <div class="players-stage">
+                <article class="player-panel" id="playerPanel">
+                    <span class="panel-label">YOUR MOVE</span>
+                    <div class="hand-frame">
+                        <img id="playerHand" src="five.png" alt="Your number: 5">
+                    </div>
+                    <strong class="move-number" id="playerMove">05</strong>
+                </article>
+                <div class="ball-divider" aria-hidden="true"><span>✦</span></div>
+                <article class="player-panel computer-panel" id="computerPanel">
+                    <span class="panel-label">COMPUTER</span>
+                    <div class="hand-frame">
+                        <img id="computerHand" src="five.png" alt="Computer number: 5">
+                    </div>
+                    <strong class="move-number" id="computerMove">05</strong>
+                </article>
+            </div>
+
+            <div class="play-console">
+                <div class="game-message" id="gameMessage" role="status" aria-live="polite">
+                    <span class="message-marker" aria-hidden="true"></span>
+                    <span id="messageText">Choose your number to play the first ball.</span>
+                </div>
+                <div class="number-picker" id="runChoices" aria-label="Choose your number">
+                    <button class="number-choice" type="button" data-number="1" aria-label="Choose 1"><img src="one.png" alt=""><span>1</span></button>
+                    <button class="number-choice" type="button" data-number="2" aria-label="Choose 2"><img src="two.png" alt=""><span>2</span></button>
+                    <button class="number-choice" type="button" data-number="3" aria-label="Choose 3"><img src="three.png" alt=""><span>3</span></button>
+                    <button class="number-choice" type="button" data-number="4" aria-label="Choose 4"><img src="four.png" alt=""><span>4</span></button>
+                    <button class="number-choice" type="button" data-number="5" aria-label="Choose 5"><img src="five.png" alt=""><span>5</span></button>
+                    <button class="number-choice" type="button" data-number="6" aria-label="Choose 6"><img src="six.png" alt=""><span>6</span></button>
+                </div>
+                <p class="console-hint">SAME NUMBER = OUT <span>·</span> 4 &amp; 6 = BOUNDARY</p>
+            </div>
+        </section>
+    </main>
+    <dialog class="result-dialog" id="matchResult" aria-labelledby="resultTitle" aria-describedby="resultCopy">
+        <div class="result-content">
+            <span class="result-emblem" aria-hidden="true">✦</span>
+            <p class="result-kicker" id="resultKicker">MATCH WON</p>
+            <h2 id="resultTitle">You beat the computer!</h2>
+            <p class="result-copy" id="resultCopy"></p>
+            <p class="result-score" id="resultScore"></p>
+            <div class="result-actions">
+                <a class="result-replay" id="replayLink" href="index.html">Play again <span aria-hidden="true">↗</span></a>
+                <button class="result-dismiss" id="closeResult" type="button">View match</button>
+            </div>
         </div>
-        <div id="computer"><h1>COMP SCORE</h1></div> 
-            <div id="cscore">0
-        </div>
-        <div id="target"><h1>TARGET</h1></div> 
-            <div id=tscore>0
-        </div>
-    
-    
-
-
-<script src="scripted.js"></script>
+    </dialog>
+    <script src="scripted.js"></script>
 </body>
-
 </html>
